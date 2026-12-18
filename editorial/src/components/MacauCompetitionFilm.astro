@@ -1,0 +1,210 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import {
+  competitionArchivePath, competitionEditions, competitionFilmsPath, filmTimestamp,
+  type CompetitionEdition,
+} from '../data/macau-competition-films';
+
+interface Props { locale: 'en' | 'zh-Hant'; edition?: CompetitionEdition }
+const { locale, edition = '2025-2026' } = Astro.props;
+const zh = locale === 'zh-Hant';
+const prefix = zh ? '/zh' : '';
+const project = competitionArchivePath + edition + '-senior/';
+const media = '/media/macau-school-math-' + edition + '-senior/';
+
+const { fullStem, duration, recapStart, questionSections, officialPaper, description, recapTitle } = competitionEditions[edition];
+const fullVideo = `${media}${fullStem}.mp4`;
+const fullSubtitles = `${media}subtitles/${fullStem}.srt`;
+const chapters = questionSections.map(question => ({ ...question, title: zh ? question.zh : question.en }));
+const filmChapters = [
+  { start: 0, label: zh ? '開場' : 'Intro', title: zh ? '從圖像到解法' : 'From pictures to solutions' },
+  ...chapters.map(({ start, number, title }) => ({ start, title, label: zh ? `第 ${number} 題` : `Q${number}` })),
+  { start: recapStart, label: zh ? '回顧' : 'Recap', title: recapTitle[locale] },
+];
+
+const title = zh ? `${edition.replace('-', '／')} 澳門學界數學比賽（高中組）`
+  : `${edition.replace('-', '/')} Macau Interschool Mathematics Competition`;
+const fullLabel = zh ? '觀看完整版' : 'Watch the full film';
+const clipsLabel = zh ? '按題觀看短片' : 'Watch individual solutions';
+const downloadCaption = zh ? '下載雙語字幕（SRT）' : 'Download bilingual subtitles (SRT)';
+---
+
+<BaseLayout title={title} description={description[locale]} type="Teaching" locale={locale} alternatePath={zh ? project : `/zh${project}`}>
+  <header class="page-head competition-head">
+    <div class="container">
+      <nav class="collection-links" aria-label={zh ? '學界數學資源' : 'Competition resources'}>
+        <a href={prefix + competitionFilmsPath}>{zh ? '學界數學動畫題解' : 'Competition films'}</a>
+        <a href={prefix + competitionArchivePath}>{zh ? '書面題解資源庫' : 'Written solution archive'}</a>
+      </nav>
+      <h1>{title}</h1>
+      <p class="lead">{description[locale]}</p>
+      <div class="actions">
+        <a class="button" href="#full-film">{fullLabel}</a>
+        <a class="button secondary" href="#individual-solutions">{clipsLabel}</a>
+        <a class="paper-link" href={officialPaper}>{zh ? '官方原卷（PDF）' : 'Official senior-division paper (PDF)'}</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="container competition-films" data-competition-films>
+    <section id="full-film" aria-labelledby="full-film-heading">
+      <div class="section-title">
+        <h2 id="full-film-heading">{zh ? '完整版' : 'Full film'}</h2>
+        <p>{zh ? `${filmTimestamp(duration)} · 繁體中文及英文字幕` : `${filmTimestamp(duration)} · Traditional Chinese and English captions`}</p>
+      </div>
+      <div class="screening">
+        <div class="screening-player">
+          <video id="competition-full-player" aria-labelledby="full-film-heading" controls playsinline preload="none" poster={`${media}poster.webp`} width="1920" height="1080">
+            <source src={fullVideo} type="video/mp4" />
+            <a href={fullVideo}>{zh ? '開啟完整版 MP4' : 'Open the full MP4'}</a>
+          </video>
+          <div class="asset-links">
+            <a href={fullVideo} download>{zh ? '下載完整版（MP4）' : 'Download the full film (MP4)'}</a>
+            <a href={fullSubtitles} download>{downloadCaption}</a>
+          </div>
+        </div>
+        <nav class="chapter-nav" aria-labelledby="chapter-heading">
+          <h3 id="chapter-heading">{zh ? '影片章節' : 'Film chapters'}</h3>
+          <ol>
+            {filmChapters.map(({ start, label, title: chapterTitle }) => (
+              <li>
+                <a data-competition-start={start} href={`${fullVideo}#t=${start}`} aria-controls="competition-full-player">
+                  <span class="question-number">{label}</span>
+                  <span>{chapterTitle}</span><time datetime={`PT${start}S`}>{filmTimestamp(start)}</time>
+                </a>
+              </li>
+            ))}
+          </ol>
+        </nav>
+      </div>
+    </section>
+
+    <section id="individual-solutions" class="clip-section" aria-labelledby="clip-heading">
+      <div class="section-title">
+        <h2 id="clip-heading">{clipsLabel}</h2>
+        <p>{zh ? '先試做，再打開想看的題目。' : 'Try the problem, then open its solution.'}</p>
+      </div>
+      <div class="clip-list">
+        {chapters.map(({ file, number, seconds, title: label }) => (
+          <details id={`question-${number}`} class="clip">
+            <summary id={`question-${number}-label`}>
+              <span class="question-number">{zh ? `第 ${number} 題` : `Q${number}`}</span>
+              <span>{label}</span><time datetime={`PT${seconds}S`}>{filmTimestamp(seconds)}</time>
+            </summary>
+            <div class="clip-body">
+              <video aria-labelledby={`question-${number}-label`} controls playsinline preload="none" width="1920" height="1080">
+                <source src={`${media}${file}.mp4`} type="video/mp4" />
+                <a href={`${media}${file}.mp4`}>{zh ? '開啟短片 MP4' : 'Open this MP4'}</a>
+              </video>
+              <div class="asset-links">
+                <a href={`${media}${file}.mp4`} download>{zh ? '下載短片（MP4）' : 'Download this solution (MP4)'}</a>
+                <a href={`${media}subtitles/${file}.srt`} download>{downloadCaption}</a>
+                {edition === '2023-2024' && number === 5 && (
+                  <a href={`${prefix}/teaching/selah/`}>{zh ? '在 Selah 試做互動白板' : 'Try the interactive whiteboard in Selah'}</a>
+                )}
+              </div>
+              {edition === '2023-2024' && number === 1 && (
+                <aside class="question-source-note" aria-labelledby="question-1-source-note">
+                  <h3 id="question-1-source-note">{zh ? '第 1 題原卷選項說明' : 'Question 1 as printed'}</h3>
+                  <p>{zh
+                    ? '原卷 A 至 D 的分子都是 1。代入 x＝0，四個選項都得 1，而 fₙ(0)＝0，所以按原卷應選 E（以上皆非）。'
+                    : 'Choices A–D in the paper all have numerator 1. At x = 0 they all give 1, while fₙ(0) = 0. The answer as printed is E (none of the above).'}</p>
+                  <p><a href="/resources/macau-school-math-competition-2019-2026/solution-companion.pdf#page=165">{zh
+                    ? '獨立題解讀本第 164 頁'
+                    : 'Page 164 of the independent solution companion'}</a>{zh
+                    ? '也推導出 fₙ(x)＝x／√(1＋nx²)，並把這條公式標為 D。'
+                    : ' derives the same formula, fₙ(x) = x/√(1 + nx²), and labels it D.'}</p>
+                </aside>
+              )}
+            </div>
+          </details>
+        ))}
+      </div>
+      <p class="credit">{zh ? '影片按原卷題號編排，解答為獨立推導。原創純音樂以 CC0 釋出。' : 'The solutions are independently derived and follow the numbering of the official paper. The original instrumental score is released under CC0.'}</p>
+    </section>
+  </div>
+</BaseLayout>
+
+<script>
+  const films = document.querySelector<HTMLElement>('[data-competition-films]');
+  const full = films?.querySelector<HTMLVideoElement>('#competition-full-player');
+  if (films && full) {
+    const players = [...films.querySelectorAll('video')];
+    const chapters = [...films.querySelectorAll<HTMLAnchorElement>('[data-competition-start]')];
+    let pendingTime: number | undefined;
+
+    const seekWhenReady = () => {
+      if (pendingTime === undefined || full.readyState < HTMLMediaElement.HAVE_METADATA) return;
+      full.currentTime = pendingTime;
+      pendingTime = undefined;
+    };
+    full.addEventListener('loadedmetadata', seekWhenReady);
+
+    for (const chapter of chapters) {
+      chapter.addEventListener('click', (event) => {
+        if (event.button !== 0 || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+        event.preventDefault();
+        pendingTime = Number(chapter.dataset.competitionStart);
+        seekWhenReady();
+        void full.play().catch(() => { seekWhenReady(); });
+        full.scrollIntoView({ block: 'nearest' });
+      });
+    }
+
+    full.addEventListener('timeupdate', () => {
+      const current = chapters.findLast((chapter) => Number(chapter.dataset.competitionStart) <= full.currentTime);
+      for (const chapter of chapters) {
+        if (chapter === current) chapter.setAttribute('aria-current', 'location');
+        else chapter.removeAttribute('aria-current');
+      }
+    });
+
+    for (const player of players) {
+      player.addEventListener('play', () => {
+        for (const other of players) if (other !== player) other.pause();
+      });
+    }
+    for (const clip of films.querySelectorAll<HTMLDetailsElement>('details.clip')) {
+      clip.addEventListener('toggle', () => {
+        if (!clip.open) clip.querySelector('video')?.pause();
+      });
+    }
+  }
+</script>
+
+<style>
+  .competition-head { padding-block: clamp(2rem, 5vw, 4.25rem) 2.5rem; }
+  .competition-head h1 { max-width: 21em; font-size: clamp(2rem, 4.9vw, 4.35rem); text-wrap: balance; }
+  .collection-links { display: flex; flex-wrap: wrap; gap: .35rem 1.15rem; margin-block: 0 .8rem; font-size: .96rem; }
+  .collection-links a { font-weight: 700; }
+  .paper-link { padding-block: .6rem; }
+  .competition-films { padding-block: 2rem 4rem; }
+  .section-title { display: flex; align-items: baseline; flex-wrap: wrap; justify-content: space-between; gap: .35rem 1.5rem; margin-bottom: 1rem; }
+  .section-title h2, .section-title p { margin: 0; }
+  .section-title p, .credit { color: var(--muted); }
+  .screening { display: grid; grid-template-columns: minmax(0, 2.2fr) minmax(16rem, 1fr); align-items: start; gap: clamp(1.15rem, 3vw, 2.1rem); }
+  video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: #0d1523; border-radius: .65rem; }
+  .asset-links { display: flex; flex-wrap: wrap; gap: .5rem 1.3rem; margin-top: .7rem; font-size: .93rem; }
+  .chapter-nav h3 { font-size: 1.15rem; margin: 0 0 .45rem; }
+  .chapter-nav ol { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+  .chapter-nav a, .clip summary { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: baseline; gap: .65rem; }
+  .chapter-nav a { color: var(--ink); border-bottom: 1px solid var(--line); border-left: 2px solid transparent; line-height: 1.3; padding: .58rem .55rem; text-decoration: none; }
+  .chapter-nav a:hover, .chapter-nav a[aria-current] { background: var(--surface); border-left-color: var(--accent); }
+  .question-number { font-weight: 750; color: var(--accent-dark); white-space: nowrap; }
+  time { font: .875rem var(--mono); color: var(--muted); white-space: nowrap; }
+  .clip-section { margin-top: 3rem; }
+  .clip-list { border-top: 2px solid var(--ink); }
+  .clip { border-bottom: 1px solid var(--line); }
+  .clip summary { grid-template-columns: auto minmax(0, 1fr) auto auto; gap: .65rem 1rem; padding: .85rem .55rem; cursor: pointer; list-style: none; }
+  .clip summary::-webkit-details-marker { display: none; }
+  .clip summary::after { content: '+'; justify-self: center; width: 1rem; color: var(--accent); }
+  .clip[open] summary::after { content: '−'; }
+  .clip summary:hover, .clip[open] summary { background: var(--surface); }
+  .clip-body { max-width: 55rem; padding: .6rem .55rem 1.25rem; }
+  .question-source-note { margin-top: 1rem; padding: .7rem 1rem; border-left: 2px solid var(--accent); background: var(--surface); }
+  .question-source-note h3 { margin: 0; font-size: 1rem; }
+  .question-source-note p { margin: .35rem 0 0; }
+  .credit { margin-top: 1.5rem; }
+  #full-film, #individual-solutions, .clip { scroll-margin-top: var(--reader-header-offset, 6rem); }
+  @media (max-width: 53rem) { .screening { grid-template-columns: minmax(0, 1fr); } }
+</style>
