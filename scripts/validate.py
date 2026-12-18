@@ -80,7 +80,10 @@ if site=='math-olympiad':
  need(sum('teaching/macau-school-math-competition/' in p and p.endswith('.html') for p in files)>=12,'Film guide')
 if site=='selah':
  need(sum(p.startswith('audio/selah/') for p in files)>=32 and sum(p.startswith('selah-ocr/') for p in files)>=14,'Bilingual cues or OCR')
- for pre in ('','zh/'):need('data-api-url="https://' in read(pre+'teaching/selah/index.html'),'Tutor endpoint')
+ for pre in ('','zh/'):
+  t=read(pre+'teaching/selah/index.html')
+  endpoints=re.findall(r'data-(?:api-url|endpoint)="(https://[^"]+)"',t)
+  need(len(endpoints)==2 and len(set(endpoints))==1,'Written and classroom tutor endpoints')
 if site=='research-portfolio':
  for pre in ('','zh/'):need(sum(p.startswith(pre+'projects/') and p.endswith('/index.html') for p in files)>=110,'Research catalogue')
 (out/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join('<url><loc>'+html.escape(a)+'</loc></url>' for a in sitemap)+'</urlset>',encoding='utf8')

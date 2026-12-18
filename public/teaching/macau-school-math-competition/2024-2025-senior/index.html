@@ -10,4 +10,17 @@
 <div><strong>Kenneth Cheng</strong><span>Maths Olympiad</span></div>
 <div><a href="/">Site directory</a><a href="/rss.xml">Combined RSS</a></div>
 <div><a href="mailto:sokkincheng@gmail.com">Email</a><a href="https://github.com/skcKenneth">GitHub</a><a href="https://github.com/skcKenneth/math-olympiad">Source</a></div>
-</div></footer><script type="module" src="/math-olympiad/_astro/BaseLayout.astro_astro_type_script_index_0_lang.Bnvw3UKw.js"></script></body></html><script type="module" src="/math-olympiad/_astro/MacauCompetitionFilm.astro_astro_type_script_index_0_lang.Pqb8LTLf.js"></script>
+</div></footer><script type="module" src="/math-olympiad/_astro/BaseLayout.astro_astro_type_script_index_0_lang.Bnvw3UKw.js"></script><script type="module">
+function showQuestion(){
+ const id=location.hash.slice(1);
+ if(!/^question-[0-9]+$/.test(id))return;
+ const clip=document.getElementById(id);
+ if(!(clip instanceof HTMLDetailsElement))return;
+ clip.open=true;
+ clip.style.scrollMarginTop="6rem";
+ requestAnimationFrame(()=>clip.scrollIntoView({block:"start"}));
+}
+window.addEventListener("hashchange",showQuestion);
+window.addEventListener("pageshow",showQuestion);
+showQuestion();
+</script></body></html><script type="module" src="/math-olympiad/_astro/MacauCompetitionFilm.astro_astro_type_script_index_0_lang.Pqb8LTLf.js"></script>
