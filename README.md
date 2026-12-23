@@ -1,5 +1,11 @@
 # Kenneth Cheng · math-olympiad
 
+## Cross-year practice · 跨年練習
+
+Run `python scripts/topic_practice.py` to refresh both public language pages from the checked-in public topic records. The build uses `--check` to verify the PDF fingerprint, topic and clip counts, labels, and bilingual output. Keep raw manuscripts, original papers and private audit files outside the site.
+
+更新讀本後，以 `python scripts/topic_practice.py --source <companion-directory>` 從附錄同編譯紀錄核對題號，並以 `pdftotext` 逐題確認可見標題嘅頁碼。讀本包含封面，PDF 頁碼比印刷頁碼多一。部分 TeX 標籤落在題目之前一頁，保留可見標題所在頁。只公開主題、編號、定位同連結。若題量、分類或影片清單改變，先逐項核對同更新驗證條件。
+
 [English](https://skckenneth.github.io/math-olympiad/) · [繁體中文](https://skckenneth.github.io/math-olympiad/zh/) · [Directory](https://skckenneth.github.io/)
 
 Competition archive, companion, chapters, subtitles and films. Use node scripts/sync-teaching-resources.mjs only for an intentional refresh from the approved public release. Normal builds use this repository alone.
